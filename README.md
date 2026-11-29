@@ -45,7 +45,7 @@ art-ref-preflight/
 │   ├── config.py                    配置注册
 │   └── _skeleton.py                 异常桩
 ├── references/                  契约 / 字段 / 缺口 / 接入
-├── tests/                       66 项测试
+├── tests/                       70 项测试（含凭证扫描）
 └── evidence/                    溟月 7 图实测证据
 ```
 
@@ -89,14 +89,15 @@ python scripts/checklist.py --l0-json evidence/l0_probe_anchors.json \
 ## 测试
 
 ```bash
-python tests/test_skeleton.py        # 4
-python tests/test_l0_probe.py        # 13
-python tests/test_l1_plan.py         # 18
-python tests/test_checklist.py       # 15
-python tests/test_workbuddy_entry.py # 16
+python tests/test_skeleton.py         # 4
+python tests/test_l0_probe.py         # 13
+python tests/test_l1_plan.py          # 18
+python tests/test_checklist.py        # 15
+python tests/test_workbuddy_entry.py  # 16
+python tests/test_credential_scan.py  # 4（凭证扫描器）
 ```
 
-合计 **66 项**，全部通过；`verification=unverified` 不因测试通过而改变。
+合计 **70 项**，全部通过；`verification=unverified` 不因测试通过而改变。
 
 包完整性校验（主线目录 `verify_package.py`）：
 
@@ -108,6 +109,31 @@ python verify_package.py --no-regression
 ## 已知缺口
 
 O-05、N-01、N-02、N-03 为实现期后置项，已逐条登记为本地 issue（见 [`issues/`](issues/README.md)），不阻塞当前版本使用。完整能力边界与诚实降级记录见 skill 内 `references/KNOWN-GAPS.md`。
+
+## 密钥与计费
+
+本 Skill **不内置、不携带、不自动取用开发者的任何 API 凭证**。
+
+| 项 | 约定 |
+|---|---|
+| 凭证来源 | 仅使用者本地环境变量：`H3D_SECRET_ID` / `H3D_SECRET_KEY` / `H3D_TRIPO_API_KEY` / `H3D_MESHY_API_KEY` |
+| 缺失行为 | 返回 `missing_credential`，**不 fallback 到任何共享账号** |
+| 共享额度 | 无。包内不含账号、不含默认额度 |
+| 账单归属 | 云端调用计入使用者本人平台账号 |
+| 本包自身 | 不联网、不扣费；`scope.calls_downstream=false` |
+
+打包脚本内置凭证扫描（`scripts/credential_scan.py`）：命中 `.env` / 配置文件 / AK / token 即终止打包。
+
+## 版本与校验
+
+| 项 | 值 |
+|---|---|
+| 交付形态 | flat 包（根目录直接 `manifest.yaml` / `SKILL.md` / `SHA256SUMS.txt`，无外层 wrapper） |
+| 条目 | 27 条目 / 26 文件，73,286 B |
+| SHA256 | `240bd2936ff8b8bd3fd9fd3d3e16b3d4f1caa3a0fa02a4fa4103d8deb6340a1b` |
+| 运行时依赖 | 仅 Python 标准库（`>=3.9`） |
+
+包体随版本单独分发，本仓库不含二进制；校验值以上表为准。
 
 ## 许可
 
